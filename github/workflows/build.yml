@@ -3,7 +3,7 @@ name: Build NovaHack
 on:
   workflow_dispatch:
   push:
-    branches: [ main ]
+    branches: [ main, master ]
 
 jobs:
   build:
@@ -36,3 +36,4 @@ jobs:
         with:
           name: libnovahack
           path: build/libnovahack.so
+          
