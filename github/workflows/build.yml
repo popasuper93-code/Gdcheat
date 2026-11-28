@@ -1,0 +1,38 @@
+name: Build NovaHack
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Распаковать проект
+        run: unzip -o novahack.zip
+
+      - name: Установить Android NDK
+        uses: nttld/setup-ndk@v1
+        id: setup-ndk
+        with:
+          ndk-version: r26d
+
+      - name: Настроить сборку (CMake)
+        run: |
+          cmake -S novahack -B build \
+            -DCMAKE_TOOLCHAIN_FILE=${{ steps.setup-ndk.outputs.ndk-path }}/build/cmake/android.toolchain.cmake \
+            -DANDROID_ABI=arm64-v8a \
+            -DANDROID_PLATFORM=android-24 \
+            -DCMAKE_BUILD_TYPE=Release
+
+      - name: Собрать
+        run: cmake --build build --config Release
+
+      - name: Выложить libnovahack.so
+        uses: actions/upload-artifact@v4
+        with:
+          name: libnovahack
+          path: build/libnovahack.so
